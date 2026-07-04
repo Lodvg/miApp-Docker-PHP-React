@@ -1,0 +1,41 @@
+
+
+services:
+
+  mariadb:
+    image: mariadb:11
+    container_name: mariadb_docker
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: 123456
+      MYSQL_DATABASE: bd_ventas
+    ports:
+      - "3306:3306"
+    volumes:
+      - mariadb_data:/var/lib/mysql
+
+  php_backend:
+    build:
+      context: ./backend
+    container_name: php_backend
+    restart: always
+    ports:
+      - "8080:80"
+    volumes:
+      - ./backend:/var/www/html
+    depends_on:
+      - mariadb
+
+  react_frontend:
+    image: node:20
+    container_name: react_frontend
+    working_dir: /app
+    volumes:
+      - ./frontend:/app
+    ports:
+      - "3000:3000"
+    command: npm start
+    stdin_open: true
+
+volumes:
+  mariadb_data:
